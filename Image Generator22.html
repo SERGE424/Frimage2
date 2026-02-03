@@ -1,0 +1,1279 @@
+
+<!-- saved from url=(0056)file:///C:/Users/Utilisateur/programmeserge/frimage.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>Image Generator</title>
+  <link rel="manifest" href="file:///C:/Users/Utilisateur/Pictures/manifest.json">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1a1a1a;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    body.light-mode {
+      background-color: #f0f0f0;
+      color: #1a1a1a;
+    }
+    .container {
+      max-width: 100%;
+      margin: 0;
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .main {
+      display: flex;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .sidebar {
+      width: 300px;
+      padding-right: 20px;
+    }
+    .content {
+      flex-grow: 1;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    input[type="text"], select, input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background-color: #333;
+      color: #fff;
+    }
+    body.light-mode input[type="text"],
+    body.light-mode select,
+    body.light-mode input[type="number"] {
+      background-color: #e0e0e0;
+      color: #1a1a1a;
+      border-color: #ccc;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    body.light-mode button {
+      background-color: #4CAF50;
+      color: #fff;
+    }
+    body.light-mode button:hover {
+      background-color: #45a049;
+    }
+    #spamButton {
+      background-color: #4CAF50;
+    }
+    #spamButton.active {
+      background-color: #ff0000;
+      color: white;
+    }
+    #clearGalleryButton {
+      background-color: #ff0000;
+      color: white;
+    }
+    #clearGalleryButton:hover {
+      background-color: #cc0000;
+    }
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .image-item {
+      position: relative;
+      background-color: #2a2a2a;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    body.light-mode .image-item {
+      background-color: #e0e0e0;
+    }
+    .image-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .image-item .generating-placeholder {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: green;
+      color: white;
+      font-size: 1.2em;
+      font-weight: bold;
+      opacity: 0.8;
+      text-align: center;
+      white-space: pre-line;
+    }
+    .image-item .remove-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background-color: rgba(255, 0, 0, 0.7);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-item .regenerate-btn {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(0, 100, 0, 0.7);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-item .download-btn {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background-color: rgba(0, 0, 255, 0.7);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-info {
+      padding: 10px;
+      font-size: 12px;
+      transition: color 0.3s ease;
+    }
+    body.light-mode .image-info {
+      color: #1a1a1a;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+    }
+    .modal-content {
+      margin: auto;
+      display: block;
+      width: 80%;
+      max-width: 700px;
+      max-height: 80%;
+      object-fit: contain;
+    }
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 35px;
+      color: #f1f1f1;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .fullscreen-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .status-message {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+    }
+    .prompt-display {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      max-width: 80%;
+      max-height: 60px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .nav-buttons {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 35px;
+    }
+    .nav-buttons button {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .nav-buttons button:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+    }
+    .warning-modal {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .warning-content {
+      background-color: #2a2a2a;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 300px;
+      border-radius: 5px;
+      text-align: center;
+      transition: background-color 0.3s ease;
+    }
+    body.light-mode .warning-content {
+      background-color: #e0e0e0;
+      color: #1a1a1a;
+    }
+    .warning-buttons {
+      margin-top: 20px;
+    }
+    .warning-buttons button {
+      margin: 0 10px;
+      padding: 5px 15px;
+      width: auto;
+    }
+    .seed-input {
+      position: absolute;
+      top: 60px;
+      left: 10px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 5px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .seed-input input {
+      width: 100px;
+      margin-left: 5px;
+      background-color: #333;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 3px;
+    }
+    body.light-mode .seed-input input {
+      background-color: #e0e0e0;
+      color: #1a1a1a;
+      border-color: #ccc;
+    }
+    #openInNewWindow {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .custom-resolution {
+      display: block;
+    }
+    .theme-toggle {
+      position: absolute;
+      bottom: 10px;
+      right: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .theme-toggle .sun {
+      display: none;
+      font-size: 2em;
+    }
+    .theme-toggle .moon {
+      display: block;
+      font-size: 2em;
+    }
+    body.light-mode .theme-toggle .sun {
+      display: block;
+    }
+    body.light-mode .theme-toggle .moon {
+      display: none;
+    }
+    .ai-prompt-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .ai-prompt-container input[type="checkbox"] {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+    .ai-prompt-input-group {
+      display: none;
+    }
+    .ai-prompt-input-group.active {
+      display: block;
+    }
+    .ai-prompt-input-group #aiPrompt {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background-color: #333;
+      color: #fff;
+    }
+    body.light-mode .ai-prompt-input-group #aiPrompt {
+      background-color: #e0e0e0;
+      color: #1a1a1a;
+      border-color: #ccc;
+    }
+    #regenerateSeed {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      position: absolute;
+      top: 80px;
+      left: 10px;
+    }
+    .enhance-quality-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .enhance-quality-container input[type="checkbox"] {
+      margin-right: 10px;
+    }
+    .header-container {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .prompt-container {
+      flex-grow: 1;
+      padding-left: 20px;
+      position: relative;
+    }
+    @keyframes flashing {
+      0% { opacity: 1; }
+      50% { opacity: 0.2; }
+      100% { opacity: 1; }
+    }
+    .randomize-seed {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 5px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-left: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .randomize-seed:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+    }
+
+    .download-icon {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 5px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-left: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .download-icon:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+    }
+    .hotkeys-display {
+    position: absolute;
+    top: 100px;
+    left: 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    }
+    .stop-generating-button {
+      background-color: rgba(255, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 5px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-left: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stop-generating-button:hover {
+      background-color: rgba(255, 0, 0, 0.7);
+    }
+    .generating-message {
+        display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-container">
+        <div class="logo">Free Image Generator</div>
+        <div class="prompt-container">
+          <div style="position: relative;">
+            <input type="text" id="prompt" placeholder="Enter your prompt here" autocomplete="off">
+          </div>
+          <div style="position: relative;">
+            <div class="ai-prompt-input-group">
+              <input type="text" id="aiPrompt" placeholder="Enter your prompt for AI enhancement here" autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="generating-message" id="generatingMessage" style="display: none;">Generating...
+      <button class="stop-generating-button" onclick="stopGenerating()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stop-fill" viewBox="0 0 16 16">
+          <path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5z"></path>
+        </svg>
+      </button>
+    </div>
+    </header>
+    <main class="main">
+      <aside class="sidebar">
+        <div></div>
+        <form id="generate-form">
+          <div class="ai-prompt-container">
+            <input type="checkbox" id="useAiPrompt">
+            <label for="useAiPrompt">Automatically enhance and optimize prompt using AI</label>
+          </div>
+          <div class="input-group ai-prompt-input-group">
+            <label for="tone">Tone:</label>
+            <select id="tone">
+              <option value="Narrative">Narrative</option>
+              <option value="Informative">Informative</option>
+              <option value="Descriptive">Descriptive</option>
+              <option value="Humorous">Humorous</option>
+              <option value="Inspirational">Inspirational</option>
+              <option value="Objective">Objective</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="style">Style:</label>
+            <select id="style">
+              <option value="None">None</option>
+              <option value="2D Anime">2D Anime</option>
+              <option value="2D Cartoon">2D Cartoon</option>
+              <option value="2D Manga">2D Manga</option>
+              <option value="3D">3D</option>
+              <option value="70s">70s</option>
+              <option value="80s">80s</option>
+              <option value="80s Anime">80s Anime</option>
+              <option value="80s Cartoon">80s Cartoon</option>
+              <option value="90s Anime">90s Anime</option>
+              <option value="90s Cartoon">90s Cartoon</option>
+              <option value="Abstract">Abstract</option>
+              <option value="Anime">Anime</option>
+              <option value="Art Deco">Art Deco</option>
+              <option value="Baroque">Baroque</option>
+              <option value="Cartoon">Cartoon</option>
+              <option value="CGI">CGI</option>
+              <option value="CGI Cartoon">CGI Cartoon</option>
+              <option value="Chibi">Chibi</option>
+              <option value="Cinematic">Cinematic</option>
+              <option value="Cinematic Horror">Cinematic Horror</option>
+              <option value="Classic Disney">Classic Disney</option>
+              <option value="Classic Hanna-Barbera">Classic Hanna-Barbera</option>
+              <option value="Claymation">Claymation</option>
+              <option value="Comic Book">Comic Book</option>
+              <option value="Creepy">Creepy</option>
+              <option value="Cubism">Cubism</option>
+              <option value="Cyberpunk">Cyberpunk</option>
+              <option value="Dadaism">Dadaism</option>
+              <option value="Fantasy">Fantasy</option>
+              <option value="Futuristic">Futuristic</option>
+              <option value="Glow in the Dark">Glow in the Dark</option>
+              <option value="Gothic">Gothic</option>
+              <option value="Hentai">Hentai</option>
+              <option value="Hyper-Realistic">Hyper-Realistic</option>
+              <option value="Impressionism">Impressionism</option>
+              <option value="Low Poly">Low Poly</option>
+              <option value="Manga">Manga</option>
+              <option value="Mangaka">Mangaka</option>
+              <option value="Midjourney">Midjourney</option>
+              <option value="Minimalist">Minimalist</option>
+              <option value="Neon LED Light">Neon LED Light</option>
+              <option value="Oil Painting">Oil Painting</option>
+              <option value="Old Cartoon 30s">Old Cartoon 30s</option>
+              <option value="Origami">Origami</option>
+              <option value="Pixar">Pixar</option>
+              <option value="Pop Art">Pop Art</option>
+              <option value="Post-Apocalyptic">Post-Apocalyptic</option>
+              <option value="Retro">Retro</option>
+              <option value="Retro Anime">Retro Anime</option>
+              <option value="Science Fiction">Science Fiction</option>
+              <option value="Sketch">Sketch</option>
+              <option value="Steampunk">Steampunk</option>
+              <option value="Street Art">Street Art</option>
+              <option value="Surreal">Surreal</option>
+              <option value="Ukiyo-e">Ukiyo-e</option>
+              <option value="Vaporwave">Vaporwave</option>
+              <option value="Vintage">Vintage</option>
+              <option value="Watercolor">Watercolor</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="model">Model:</label>
+            <select id="model">
+              <option value="flux">FLUX (Default)</option>
+              <option value="flux-realism">FLUX Realism</option>
+              <option value="flux-anime">FLUX Anime</option>
+              <option value="flux-3d">FLUX 3D</option>
+              <option value="flux-cablyai">FLUX CablyAI</option>
+              <option value="flux-pro">FLUX Pro</option>
+              <option value="turbo">Turbo</option>
+            </select>
+          </div>
+          <div class="enhance-quality-container">
+            <input type="checkbox" id="enhanceQuality">
+            <label for="enhanceQuality">Enhance image details and quality</label>
+          </div>
+          <div class="input-group">
+            <label for="aspect-ratio">Aspect Ratio:</label>
+            <select id="aspect-ratio">
+              <option value="">Custom</option>
+              <option value="16:9">16:9 Landscape</option>
+              <option value="9:16">9:16 Portrait</option>
+              <option value="4:3">4:3 Standard</option>
+            </select>
+          </div>
+          <div class="custom-resolution">
+            <div class="input-group">
+              <label for="custom-width">Width:</label>
+              <input type="number" id="custom-width" min="1" max="9999" value="1024">
+            </div>
+            <div class="input-group">
+              <label for="custom-height">Height:</label>
+              <input type="number" id="custom-height" min="1" max="9999" value="1024">
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="num-images">Number of Images:</label>
+            <input type="number" id="num-images" min="1" max="10" value="4">
+          </div>
+          <div class="input-group">
+            <label for="seed">Seed (0 for random):</label>
+            <input type="number" id="seed" min="0" value="0">
+          </div>
+          <button type="submit" id="generate-btn">Generate</button>
+          <button type="button" id="spamButton">Spam Generation</button>
+          <button type="button" id="clearGalleryButton">Clear Gallery</button>
+        </form>
+      </aside>
+      <section class="content">
+        <div id="image-grid" class="image-grid"><div class="image-item"><img src="https://image.pollinations.ai/prompt/Anime%2C%20Dans%20un%20cube%20transparent%20une%20femme%20nue%20de%20plus%20de%2050%20ans%20ou%20plus?width=4514&amp;height=8024&amp;seed=376667&amp;nologo=true&amp;enhance=true&amp;model=flux-realism" alt="Generated image with seed 376667"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 376667</div></div><div class="image-item"><img src="https://image.pollinations.ai/prompt/Anime%2C%20Dans%20un%20cube%20transparent%20une%20femme%20nue%20de%20plus%20de%2050%20ans%20ou%20plus?width=4514&amp;height=8024&amp;seed=951870&amp;nologo=true&amp;enhance=true&amp;model=flux-realism" alt="Generated image with seed 951870"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 951870</div></div><div class="image-item"><img src="https://image.pollinations.ai/prompt/Anime%2C%20Dans%20un%20cube%20transparent%20une%20femme%20nue%20de%20plus%20de%2050%20ans%20ou%20plus?width=4514&amp;height=8024&amp;seed=407355&amp;nologo=true&amp;enhance=true&amp;model=flux-realism" alt="Generated image with seed 407355"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 407355</div></div><div class="image-item"><img src="https://image.pollinations.ai/prompt/Anime%2C%20Dans%20un%20cube%20transparent%20une%20femme%20nue%20de%20plus%20de%2050%20ans%20ou%20plus?width=4514&amp;height=8024&amp;seed=740070&amp;nologo=true&amp;enhance=true&amp;model=flux-realism" alt="Generated image with seed 740070"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 740070</div></div><div class="image-item"><img src="https://image.pollinations.ai/prompt/Anime%2C%20Dans%20un%20cube%20transparent%20une%20femme%20nue%20de%20plus%20de%2050%20ans%20ou%20plus?width=4514&amp;height=8024&amp;seed=238901&amp;nologo=true&amp;enhance=true&amp;model=flux-realism" alt="Generated image with seed 238901"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 238901</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus.jpg" alt="Generated image with seed 826136"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 826136</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(1).jpg" alt="Generated image with seed 618902"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 618902</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(2).jpg" alt="Generated image with seed 56090"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 56090</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(5).jpg" alt="Generated image with seed 860053"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 860053</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(6).jpg" alt="Generated image with seed 901154"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 901154</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(7).jpg" alt="Generated image with seed 950013"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 950013</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(8).jpg" alt="Generated image with seed 770133"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 770133</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(9).jpg" alt="Generated image with seed 175752"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 175752</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(10).jpg" alt="Generated image with seed 990997"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 990997</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(11).jpg" alt="Generated image with seed 212639"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 212639</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(12).jpg" alt="Generated image with seed 555227"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 555227</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(13).jpg" alt="Generated image with seed 947027"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 947027</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(14).jpg" alt="Generated image with seed 53502"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 53502</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(16).jpg" alt="Generated image with seed 377132"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 377132</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(17).jpg" alt="Generated image with seed 591990"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 591990</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(18).jpg" alt="Generated image with seed 741275"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 741275</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(20).jpg" alt="Generated image with seed 644289"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 644289</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(21).jpg" alt="Generated image with seed 750498"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 750498</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(23).jpg" alt="Generated image with seed 359114"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 359114</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(24).jpg" alt="Generated image with seed 926133"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 926133</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(25).jpg" alt="Generated image with seed 236641"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 236641</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(26).jpg" alt="Generated image with seed 274708"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 274708</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(27).jpg" alt="Generated image with seed 767450"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 767450</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(28).jpg" alt="Generated image with seed 772157"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 772157</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(29).jpg" alt="Generated image with seed 867335"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 867335</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(30).jpg" alt="Generated image with seed 862142"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 862142</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(31).jpg" alt="Generated image with seed 970578"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 970578</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(32).jpg" alt="Generated image with seed 997202"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 997202</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(33).jpg" alt="Generated image with seed 227803"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 227803</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(34).jpg" alt="Generated image with seed 606735"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 606735</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(35).jpg" alt="Generated image with seed 553372"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 553372</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(36).jpg" alt="Generated image with seed 451302"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 451302</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(37).jpg" alt="Generated image with seed 751796"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 751796</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(38).jpg" alt="Generated image with seed 104296"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 104296</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(39).jpg" alt="Generated image with seed 996548"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 996548</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(40).jpg" alt="Generated image with seed 89879"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 89879</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(41).jpg" alt="Generated image with seed 722484"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 722484</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(42).jpg" alt="Generated image with seed 36628"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 36628</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(43).jpg" alt="Generated image with seed 573179"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 573179</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(44).jpg" alt="Generated image with seed 545945"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 545945</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(45).jpg" alt="Generated image with seed 950302"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 950302</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(46).jpg" alt="Generated image with seed 529256"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 529256</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(47).jpg" alt="Generated image with seed 392529"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 392529</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(48).jpg" alt="Generated image with seed 717158"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 717158</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(49).jpg" alt="Generated image with seed 955548"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 955548</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(50).jpg" alt="Generated image with seed 830967"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 830967</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(51).jpg" alt="Generated image with seed 451494"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 451494</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(52).jpg" alt="Generated image with seed 841284"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 841284</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(53).jpg" alt="Generated image with seed 971571"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 971571</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(55).jpg" alt="Generated image with seed 776169"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 776169</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(56).jpg" alt="Generated image with seed 713117"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 713117</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(58).jpg" alt="Generated image with seed 221663"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 221663</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(59).jpg" alt="Generated image with seed 372538"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 372538</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(60).jpg" alt="Generated image with seed 92384"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 92384</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(61).jpg" alt="Generated image with seed 357655"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 357655</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(62).jpg" alt="Generated image with seed 28662"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 28662</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(63).jpg" alt="Generated image with seed 78425"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 78425</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(64).jpg" alt="Generated image with seed 74913"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 74913</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(65).jpg" alt="Generated image with seed 869125"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 869125</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(66).jpg" alt="Generated image with seed 792891"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 792891</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(67).jpg" alt="Generated image with seed 762190"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 762190</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(68).jpg" alt="Generated image with seed 302175"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 302175</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(69).jpg" alt="Generated image with seed 965736"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 965736</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(70).jpg" alt="Generated image with seed 721195"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 721195</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(71).jpg" alt="Generated image with seed 302031"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 302031</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(72).jpg" alt="Generated image with seed 694402"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 694402</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(73).jpg" alt="Generated image with seed 969491"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 969491</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(74).jpg" alt="Generated image with seed 211704"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 211704</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(75).jpg" alt="Generated image with seed 930855"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 930855</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(76).jpg" alt="Generated image with seed 332878"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 332878</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(77).jpg" alt="Generated image with seed 948707"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 948707</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus(78).jpg" alt="Generated image with seed 71352"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 71352</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans.jpg" alt="Generated image with seed 988470"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 988470</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus-ikmd8.jpg" alt="Generated image with seed 31510"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 31510</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(1).jpg" alt="Generated image with seed 84423"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 84423</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-une-femme-nue-de-plus-de-50-ans-ou-plus-044pf.jpg" alt="Generated image with seed 260811"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 260811</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(2).jpg" alt="Generated image with seed 469178"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 469178</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(3).jpg" alt="Generated image with seed 764694"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 764694</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(4).jpg" alt="Generated image with seed 492146"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 492146</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(5).jpg" alt="Generated image with seed 920023"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 920023</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(6).jpg" alt="Generated image with seed 815598"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 815598</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(7).jpg" alt="Generated image with seed 130355"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 130355</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(8).jpg" alt="Generated image with seed 443701"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 443701</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(9).jpg" alt="Generated image with seed 897719"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 897719</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(10).jpg" alt="Generated image with seed 984668"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 984668</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(11).jpg" alt="Generated image with seed 482035"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 482035</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(12).jpg" alt="Generated image with seed 660817"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 660817</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(13).jpg" alt="Generated image with seed 255532"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 255532</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(14).jpg" alt="Generated image with seed 970812"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 970812</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(15).jpg" alt="Generated image with seed 812135"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 812135</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(20).jpg" alt="Generated image with seed 994209"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 994209</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(23).jpg" alt="Generated image with seed 364510"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 364510</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(24).jpg" alt="Generated image with seed 311259"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 311259</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(27).jpg" alt="Generated image with seed 41789"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 41789</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(28).jpg" alt="Generated image with seed 927719"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 927719</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(29).jpg" alt="Generated image with seed 521484"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 521484</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(30).jpg" alt="Generated image with seed 75660"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 75660</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(31).jpg" alt="Generated image with seed 211908"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 211908</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(32).jpg" alt="Generated image with seed 697098"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 697098</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(33).jpg" alt="Generated image with seed 131522"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 131522</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(34).jpg" alt="Generated image with seed 658882"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 658882</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(35).jpg" alt="Generated image with seed 542023"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 542023</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(36).jpg" alt="Generated image with seed 54006"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 54006</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(37).jpg" alt="Generated image with seed 760611"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 760611</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(38).jpg" alt="Generated image with seed 838896"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 838896</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(39).jpg" alt="Generated image with seed 34526"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 34526</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(40).jpg" alt="Generated image with seed 923026"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 923026</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(41).jpg" alt="Generated image with seed 937331"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 937331</div></div><div class="image-item"><img src="./Image Generator22_files/anime-dans-un-cube-transparent-pose-une-femme-de-plus-de-50-ans(43).jpg" alt="Generated image with seed 35752"><button class="download-btn">↓</button><button class="remove-btn">×</button><button class="regenerate-btn">↻</button><div class="image-info">Seed: 35752</div></div></div>
+      </section>
+    </main>
+  </div>
+  <div id="imageModal" class="modal" style="display: none;">
+    <span class="close">×</span>
+    <img class="modal-content" id="modalImage" src="https://image.pollinations.ai/prompt/Anime%2C%20Dans%20un%20cube%20transparent%20une%20femme%20nue%20de%20plus%20de%2050%20ans%20ou%20plus?width=4514&amp;height=8024&amp;seed=376667&amp;nologo=true&amp;enhance=true&amp;model=flux-realism">
+    <div class="seed-input">
+        <label for="modalSeed">Seed:</label>
+        <input type="number" id="modalSeed">
+        <script>
+            document.addEventListener("keydown", function (event) {
+            if (event.key === "r" || event.key === "R") {
+            if (document.activeElement === document.getElementById('modalSeed') ||
+              document.activeElement === document.getElementById('prompt') ||
+              document.activeElement === document.getElementById('aiPrompt')) {
+              return;
+            }
+            event.preventDefault(); // Prevent default action if necessary
+            randomizeModalSeed(); // Call the button's function
+            }
+        });
+        </script>
+
+        <button class="randomize-seed" onclick="randomizeModalSeed()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-shuffle" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M0 3.97a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H.75A.75.75 0 0 1 0 3.97zM1.292 5.293A.5.5 0 0 1 1.707 5.5L4.707 8.5a.5.5 0 0 1-.708.708L1.293 6.707a.5.5 0 0 1 0-.708zM15 11.03a.75.75 0 0 1-.75.75H1.75a.75.75 0 0 1 0-1.5h12.5a.75.75 0 0 1 .75.75zM11.293 12.707a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 .708-.708l2.646 2.647a.5.5 0 0 1 .708 0l2.646-2.647a.5.5 0 0 1 .708 0z"></path>
+        </svg>
+        </button>
+        <script>
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "d" || event.key === "D") {
+              if (document.activeElement === document.getElementById('modalSeed') ||
+                document.activeElement === document.getElementById('prompt') ||
+                document.activeElement === document.getElementById('aiPrompt')) {
+                return;
+              }
+            event.preventDefault(); // Prevents any default action if needed
+            downloadCurrentImage(); // Call the function
+            }
+        });
+        </script>
+
+        <button class="download-icon" onclick="downloadCurrentImage()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+        </svg>
+        </button>
+    </div>
+    
+        <div class="hotkeys-display">
+        <b>Hotkeys:</b><br>
+        ←/→: Navigate Images<br>
+        R: Randomize Seed<br>
+        D: Download Image
+        </div>
+    <div class="nav-buttons">
+      <button id="prevImage">&lt; Previous</button>
+      <button id="nextImage">Next &gt;</button>
+    </div>
+    <button id="openInNewWindow">Open Image in New Window</button>
+    <div class="prompt-display" id="promptDisplay" style="display: block;">Anime, Dans un cube transparent une femme nue de plus de 50 ans ou plus</div>
+  </div>
+  <div id="warningModal" class="warning-modal">
+    <div class="warning-content">
+      <h2>Warning</h2>
+      <p>Are you sure you want to clear the gallery? This action cannot be undone.</p>
+      <div class="warning-buttons">
+        <button id="confirmClear">Yes, Clear</button>
+        <button id="cancelClear">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="theme-toggle" id="themeToggle">
+    <span class="sun" style="display: none;">☀️</span>
+    <span class="moon" style="display: block;">🌙</span>
+  </div>
+  <script>
+    let imageCache = [];
+    let currentImageIndex = 0;
+    let isFullscreen = false;
+    let isSpamming = false;
+    let spamInterval;
+    let promptHistory = [];
+    let aiPromptHistory = [];
+    let isDarkMode = true;
+    let usingAiPrompt = false;
+    let enhanceQuality = false;
+    let currentHistoryIndex = -1;
+    let currentAiHistoryIndex = -1;
+    let isGenerating = false;
+
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('light-mode', !isDarkMode);
+      localStorage.setItem('darkMode', isDarkMode);
+      updateThemeIcon();
+    }
+
+    function applyTheme() {
+      const storedMode = localStorage.getItem('darkMode');
+      if (storedMode) {
+        isDarkMode = storedMode === 'true';
+        document.body.classList.toggle('light-mode', !isDarkMode);
+      }
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.querySelector('.sun').style.display = isDarkMode ? 'none' : 'block';
+      themeToggle.querySelector('.moon').style.display = isDarkMode ? 'block' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', applyTheme);
+
+    document.getElementById('generate-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      generateImages();
+    });
+
+    const promptInput = document.getElementById('prompt');
+    const aiPromptInput = document.getElementById('aiPrompt');
+
+    document.getElementById('prompt').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        generateImages();
+      }
+    });
+
+    document.getElementById('aiPrompt').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        generateImages();
+      }
+    });
+
+    document.getElementById('spamButton').addEventListener('click', function() {
+      if (isSpamming) {
+        stopSpamming();
+      } else {
+        startSpamming();
+      }
+    });
+
+    document.getElementById('clearGalleryButton').addEventListener('click', function() {
+      document.getElementById('warningModal').style.display = 'block';
+    });
+
+    document.getElementById('confirmClear').addEventListener('click', function() {
+      clearGallery();
+      document.getElementById('warningModal').style.display = 'none';
+    });
+
+    document.getElementById('cancelClear').addEventListener('click', function() {
+      document.getElementById('warningModal').style.display = 'none';
+    });
+
+    function startSpamming() {
+      isSpamming = true;
+      document.getElementById('spamButton').textContent = 'Stop Spamming';
+      document.getElementById('spamButton').classList.add('active');
+      spamInterval = setInterval(generateImages, 1000);
+    }
+
+    function stopSpamming() {
+      isSpamming = false;
+      document.getElementById('spamButton').textContent = 'Spam Generation';
+      document.getElementById('spamButton').classList.remove('active');
+      clearInterval(spamInterval);
+    }
+
+    function clearGallery() {
+      const imageGrid = document.getElementById('image-grid');
+      imageGrid.innerHTML = '';
+      imageCache = [];
+      saveToLocalStorage();
+    }
+
+    function calculateAspectRatio(aspectRatio, width, height) {
+      const [ratioWidth, ratioHeight] = aspectRatio.split(':').map(Number);
+      let newWidth = width;
+      let newHeight = height;
+      
+      if (ratioWidth > ratioHeight) {
+        newHeight = Math.round((width / ratioWidth) * ratioHeight);
+      } else if (ratioHeight > ratioWidth) {
+        newWidth = Math.round((height / ratioHeight) * ratioWidth);
+      }
+      
+      if (aspectRatio === '1:1') {
+        newWidth = Math.min(width, height);
+        newHeight = newWidth;
+      }
+      
+      return [newWidth, newHeight];
+    }
+
+    document.getElementById('aspect-ratio').addEventListener('change', function() {
+      const aspectRatio = this.value;
+      const widthInput = document.getElementById('custom-width');
+      const heightInput = document.getElementById('custom-height');
+      let width = parseInt(widthInput.value);
+      let height = parseInt(heightInput.value);
+
+      [width, height] = calculateAspectRatio(aspectRatio, width, height);
+
+      widthInput.value = width;
+      heightInput.value = height;
+    });
+
+    function updateResolutionBasedOnAspectRatio() {
+      const aspectRatio = document.getElementById('aspect-ratio').value;
+      const widthInput = document.getElementById('custom-width');
+      const heightInput = document.getElementById('custom-height');
+      let width = parseInt(widthInput.value);
+      let height = parseInt(heightInput.value);
+
+      [width, height] = calculateAspectRatio(aspectRatio, width, height);
+
+      widthInput.value = width;
+      heightInput.value = height;
+    }
+
+    document.getElementById('custom-width').addEventListener('change', updateResolutionBasedOnAspectRatio)
+    document.getElementById('custom-height').addEventListener('change', updateResolutionBasedOnAspectRatio)
+
+    document.getElementById('useAiPrompt').addEventListener('change', function() {
+      usingAiPrompt = this.checked;
+      const promptInput = document.getElementById('prompt');
+      const aiPromptInputGroup = document.querySelector('.ai-prompt-input-group');
+        
+      if (usingAiPrompt) {
+        promptInput.style.display = 'none';
+        aiPromptInputGroup.classList.add('active');
+            
+      } else {
+        promptInput.style.display = 'block';
+        aiPromptInputGroup.classList.remove('active');
+      }
+    });
+
+    document.getElementById('enhanceQuality').addEventListener('change', function() {
+      enhanceQuality = this.checked;
+    });
+
+    function generateRandomString(length) {
+      let result = '';
+      const characters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      const charactersLength = characters.length;
+      for (let i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * charactersLength));
+      }
+      return result;
+    }
+
+    async function generateImages() {
+      if (isGenerating) return;
+      isGenerating = true;
+      
+      let prompt = document.getElementById('prompt').value;
+      if(usingAiPrompt) {
+        const aiPromptInput = document.getElementById('aiPrompt').value;
+        const tone = document.getElementById('tone').value;
+        prompt = await generateAiPrompt(aiPromptInput, tone)
+      }
+
+      const style = document.getElementById('style').value;
+
+      if(style !== "None") {
+        prompt = style + ", " + prompt;
+      }
+      const aspectRatio = document.getElementById('aspect-ratio').value;
+      const width = document.getElementById('custom-width').value;
+      const height = document.getElementById('custom-height').value;
+      const numImages = document.getElementById('num-images').value;
+      let seedInput = document.getElementById('seed').value;
+      const model = document.getElementById('model').value;
+
+      const imageGrid = document.getElementById('image-grid');
+
+      for (let i = 0; i < numImages; i++) {
+        const randomString = generateRandomString(5);
+        const seed = seedInput === '0' ? Math.floor(Math.random() * 1000000) : parseInt(seedInput) + i;
+        const currentPrompt = prompt + " " + randomString;
+        const imageItem = createImageItem(null, seed, prompt, true);
+        imageGrid.insertBefore(imageItem, imageGrid.firstChild);
+        
+        let imageUrl = await attemptGenerateImage(currentPrompt, width, height, seed, model, enhanceQuality);
+        
+        const updatedImageItem = createImageItem(imageUrl, seed, prompt, false);
+        imageGrid.replaceChild(updatedImageItem, imageItem);
+        imageCache.unshift({ src: imageUrl, seed: seed, prompt: prompt });
+      }
+        
+      isGenerating = false;
+      saveToLocalStorage();
+    }
+
+    async function attemptGenerateImage(prompt, width, height, seed, model, enhanceQuality, attempts = 0) {
+      try {
+        const response = await fetch('/api/generate-image', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            prompt,
+            width,
+            height,
+            seed,
+            model,
+            enhance: enhanceQuality,
+          }),
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.imageUrl) {
+            return data.imageUrl;
+          }
+        }
+        if (attempts < 5) {
+          const newSeed = Math.floor(Math.random() * 1000000);
+          return await attemptGenerateImage(prompt, width, height, newSeed, model, enhanceQuality, attempts + 1);
+        }
+        return '/a/f8ce268b-ae1d-478e-8aff-ed84df627665';
+      } catch (error) {
+        if (attempts < 5) {
+          const newSeed = Math.floor(Math.random() * 1000000);
+          return await attemptGenerateImage(prompt, width, height, newSeed, model, enhanceQuality, attempts + 1);
+        }
+        return '/a/f8ce268b-ae1d-478e-8aff-ed84df627665';
+      }
+    }
+
+    function createImageItem(src, seed, prompt, generating) {
+      const imageItem = document.createElement('div');
+      imageItem.className = 'image-item';
+
+      if (generating) {
+        const generatingPlaceholder = document.createElement('div');
+        generatingPlaceholder.className = 'generating-placeholder';
+        generatingPlaceholder.textContent = 'Generating...';
+        imageItem.appendChild(generatingPlaceholder);
+      } else {
+        const imgElement = document.createElement('img');
+        imgElement.src = src;
+        imgElement.alt = `Generated image with seed ${seed}`;
+        imageItem.appendChild(imgElement);
+      }
+
+      const downloadBtn = document.createElement('button');
+      downloadBtn.className = 'download-btn';
+      downloadBtn.innerHTML = '↓';
+      downloadBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const filename = `image_seed_${seed}.png`;
+        downloadImage(src, filename);
+      });
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'remove-btn';
+      removeBtn.innerHTML = '×';
+      removeBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        imageItem.remove();
+        const index = imageCache.findIndex(img => img.src === src);
+        if (index > -1) {
+          imageCache.splice(index, 1);
+          saveToLocalStorage();
+        }
+      });
+
+      const regenerateBtn = document.createElement('button');
+      regenerateBtn.className = 'regenerate-btn';
+      regenerateBtn.innerHTML = '↻';
+      regenerateBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const newSeed = Math.floor(Math.random() * 1000000);
+        updateImageWithNewSeed(newSeed, src);
+      });
+
+      const imageInfo = document.createElement('div');
+      imageInfo.className = 'image-info';
+      imageInfo.textContent = `Seed: ${seed}`;
+
+      imageItem.appendChild(downloadBtn);
+      imageItem.appendChild(removeBtn);
+      imageItem.appendChild(regenerateBtn);
+      imageItem.appendChild(imageInfo);
+      imageItem.addEventListener('click', () => openModal(src, prompt, seed));
+
+      return imageItem;
+    }
+
+    function openModal(imageUrl, prompt, seed) {
+      const modal = document.getElementById('imageModal');
+      const modalImg = document.getElementById('modalImage');
+      const promptDisplay = document.getElementById('promptDisplay');
+      modal.style.display = "block";
+      modalImg.src = imageUrl;
+
+      const extractedPrompt = decodeURIComponent(imageUrl.split('?')[0].split('/prompt/')[1]);
+      promptDisplay.textContent = extractedPrompt || prompt || "Prompt not available";
+      promptDisplay.style.display = "block";
+
+      currentImageIndex = imageCache.findIndex(img => img.src === imageUrl);
+      document.getElementById('modalSeed').value = seed;
+        
+      document.addEventListener('keydown', handleModalKeydown);
+    }
+
+    function handleModalKeydown(e) {
+      if (document.activeElement !== document.getElementById('modalSeed')) {
+        if (e.key === 'ArrowLeft') {
+          navigateImage(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateImage(1);
+        } else if (e.key === 'Escape') {
+          closeModal();
+        } else if (e.key === 'ArrowUp') {
+          changeSeed(1);
+        } else if (e.key === 'ArrowDown') {
+          changeSeed(-1);
+        }
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('imageModal').style.display = "none";
+      document.removeEventListener('keydown', handleModalKeydown);
+    }
+
+    function navigateImage(direction) {
+      currentImageIndex += direction;
+      if (currentImageIndex < 0) currentImageIndex = imageCache.length - 1;
+      if (currentImageIndex >= imageCache.length) currentImageIndex = 0;
+
+      const modalImg = document.getElementById('modalImage');
+      const promptDisplay = document.getElementById('promptDisplay');
+      modalImg.src = imageCache[currentImageIndex].src;
+
+      const extractedPrompt = decodeURIComponent(imageCache[currentImageIndex].src.split('?')[0].split('/prompt/')[1]);
+      promptDisplay.textContent = extractedPrompt || imageCache[currentImageIndex].prompt || "Prompt not available";
+      promptDisplay.style.display = "block";
+       document.getElementById('modalSeed').value = imageCache[currentImageIndex].seed;
+    }
+
+    function regenerateImage() {
+      const newSeed = Math.floor(Math.random() * 1000000);
+      updateImageWithNewSeed(newSeed, imageCache[currentImageIndex].src);
+    }
+
+    async function updateImageWithNewSeed(newSeed, imageUrl) {
+      const currentImage = imageCache[currentImageIndex];
+      const [width, height] = [document.getElementById('custom-width').value, document.getElementById('custom-height').value];
+      const model = document.getElementById('model').value;
+      const newSrc = await attemptGenerateImage(currentImage.prompt, width, height, newSeed, model, enhanceQuality);
+
+      const modalImg = document.getElementById('modalImage');
+      modalImg.src = newSrc;
+
+      currentImage.src = newSrc;
+      currentImage.seed = newSeed;
+
+      const imageGrid = document.getElementById('image-grid');
+      const imageItem = createImageItem(newSrc, newSeed, currentImage.prompt);
+      imageGrid.insertBefore(imageItem, imageGrid.firstChild);
+      imageCache.unshift({ src: newSrc, seed: newSeed, prompt: currentImage.prompt });
+      saveToLocalStorage();
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('imageCache', JSON.stringify(imageCache));
+    }
+
+    function loadFromLocalStorage() {
+      const storedCache = localStorage.getItem('imageCache');
+      if (storedCache) {
+        imageCache = JSON.parse(storedCache);
+        renderStoredImages();
+      }
+    }
+
+    function renderStoredImages() {
+      const imageGrid = document.getElementById('image-grid');
+      imageGrid.innerHTML = '';
+      imageCache.forEach(img => {
+        const imageItem = createImageItem(img.src, img.seed, img.prompt);
+        imageGrid.appendChild(imageItem);
+      });
+    }
+
+    window.addEventListener('load', function() {
+      loadFromLocalStorage();
+    });
+
+    document.getElementById('imageModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.style.display = "none";
+      }
+    });
+
+    function savePromptHistory() {
+      localStorage.setItem('promptHistory', JSON.stringify(promptHistory));
+    }
+
+    function loadPromptHistory() {
+      const storedHistory = localStorage.getItem('promptHistory');
+      if (storedHistory) {
+        promptHistory = JSON.parse(storedHistory);
+      }
+    }
+
+    async function generateAiPrompt(aiPromptInput, tone) {
+      try {
+        const response = await fetch('/api/ai_completion', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ 
+            prompt: `Please generate 3 ChatGPT prompt versions based on the following keywords/description: ${aiPromptInput}, Tone: ${tone}
+            <typescript-interface>
+            interface Response {
+                success: boolean;
+                data: {
+                  data: {
+                    choices: Array<{
+                        message: {
+                          content: string;
+                        }
+                     }>
+                  }
+                }
+            }
+          </typescript-interface>
+          <example>
+          {
+              "success": true,
+              "data": {
+                  "data": {
+                      "choices": [
+                        {
+                          "message": {
+                            "content": "1. **Imaginative Scene**: Picture a cozy living room where Scooby-Doo, the lovable Great Dane, is sprawled out on a plush couch. The flickering light from the television casts playful shadows across the room as Scooby, with his big, soulful eyes, watches intently. A bowl of Scooby Snacks lies nearby,
+</example>
+            `,
+            data: aiPromptInput
+          }),
+        });
+        const responseData = await response.json();
+        
+        if(responseData.success && responseData.data.data.choices && responseData.data.data.choices[0] && responseData.data.data.choices[0].message.content) {
+          let aiPrompt = responseData.data.data.choices[0].message.content;
+          aiPrompt = aiPrompt.replace(/^[0-9]+\.\s*/gm, '');
+          return aiPrompt;
+        } else {
+          console.error("Error generating prompt", responseData)
+          return aiPromptInput
+        }
+
+      } catch (error) {
+        console.error('Error fetching AI response:', error);
+        return aiPromptInput;
+      }
+    }
+
+    function downloadImage(url, filename) {
+      fetch(url, {
+        method: 'GET',
+        mode: 'cors', 
+        cache: 'no-cache', 
+      })
+      .then(response => response.blob())
+      .then(blob => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+      })
+      .catch(error => console.error('Error downloading image:', error));
+    }
+    document.getElementById('modalSeed').addEventListener('change', function() {
+      const newSeed = parseInt(this.value);
+      updateImageWithNewSeed(newSeed, imageCache[currentImageIndex].src);
+    });
+
+    function changeSeed(increment) {
+      let currentSeed = parseInt(document.getElementById('modalSeed').value);
+      let newSeed = currentSeed + increment;
+      document.getElementById('modalSeed').value = newSeed;
+      updateImageWithNewSeed(newSeed, imageCache[currentImageIndex].src);
+    }
+    function randomizeModalSeed() {
+      const newSeed = Math.floor(Math.random() * 1000000);
+      document.getElementById('modalSeed').value = newSeed;
+      updateImageWithNewSeed(newSeed, imageCache[currentImageIndex].src);
+    }
+    function downloadCurrentImage() {
+      const imageUrl = document.getElementById('modalImage').src;
+      const seed = document.getElementById('modalSeed').value;
+      const filename = `image_seed_${seed}.png`;
+      downloadImage(imageUrl, filename);
+    }
+    
+    function stopGenerating() {
+      isGenerating = false;
+      document.getElementById('generatingMessage').style.display = 'none';
+    }
+
+    document.getElementById('modalSeed').addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault(); 
+        const currentValue = parseInt(this.value) || 0;
+        this.value = currentValue + 1;
+        updateImageWithNewSeed(parseInt(this.value), imageCache[currentImageIndex].src);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault(); 
+        const currentValue = parseInt(this.value) || 0;
+        this.value = currentValue - 1;
+        updateImageWithNewSeed(parseInt(this.value), imageCache[currentImageIndex].src);
+      }
+    });
+  </script>
+
+
+</body></html>
